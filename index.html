@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline
 #tfill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--lime),var(--yellow))}
 #tbar i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--navy)}
 #tlabel{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--pix);font-size:8px;color:var(--navy)}
-#tiers{position:relative;height:13px;font-size:10px;color:var(--sky)}
+#tiers{position:relative;height:17px;font-size:13px;font-weight:700;color:var(--sky)}
 #tiers span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 #tiers span:last-child{transform:translateX(-100%)}
 #tiers span.got{color:var(--lime);font-weight:700}
@@ -90,9 +90,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline
 .rules li{padding-left:18px;position:relative}
 .rules li::before{content:"";position:absolute;left:2px;top:8px;width:8px;height:8px;background:var(--blue)}
 .rules b{color:var(--blue)}
-.tierline{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.tierline{display:grid;grid-template-columns:1fr;gap:4px;text-align:center}
 .tierline div{background:#fff;border:2px solid var(--navy);padding:6px 2px;font-size:11px;line-height:1.3}
-.tierline b{display:block;font-size:14px;color:var(--blue)}
+.tierline b{display:block;font-size:15px;color:var(--blue)}
+.tierline .goal{font-size:22px;font-weight:900;line-height:1.25;padding:12px 6px}
+.tierline .goal em{font-style:normal;font-size:40px;color:#E2463B;margin:0 2px}
+.tierline .goal b{margin-top:6px}
 .tierline div:last-child{background:var(--yellow)}
 label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .inp{border:3px solid var(--navy);padding:10px;font-size:16px;background:#fff;color:var(--navy);min-width:0}
@@ -101,6 +104,7 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .chal{background:var(--yellow);border:2px solid var(--navy);padding:8px 10px;font-weight:700;font-size:14px}
 .note{font-size:12px;color:#3d4c7a;margin:0}
 #count{display:flex;align-items:center;justify-content:center;font-family:var(--pix);font-size:64px;color:var(--yellow);background:rgba(2,31,89,.6)}
+[hidden]{display:none!important}
 #modal{display:flex;align-items:center}
 #modal .card{text-align:center}
 .mbtns{display:grid;gap:8px}
@@ -113,6 +117,7 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .lead p{margin:0;font-size:13px;line-height:1.5}
 .lead form{display:flex;gap:6px}
 .lead form .inp{flex:1;padding:8px}
+.lead .trial{display:block;text-align:center;text-decoration:none;cursor:pointer;border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;font-size:17px;padding:12px;box-shadow:3px 3px 0 var(--navy)}
 .lead form button{border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;padding:0 14px}
 #leadNote.ok{color:#1d7a2e;font-weight:700}
 #leadNote.err{color:var(--red);font-weight:700}
@@ -136,7 +141,7 @@ body{background:#FFE9A8}
 #tiers{color:var(--navy)}#tiers span.got{color:#E2463B;font-weight:900}
 #panel{border-top:4px solid var(--navy);border-radius:20px 20px 0 0;margin-top:-16px;position:relative;z-index:2}
 #qtag{background:#E2463B;border-radius:20px}
-.opt,.sos,#micBtn,.big,.ghost,.inp,.lead,.chal,.tierline div,#sayBtn,.rstats div,#cardImg{border-radius:14px}
+.opt,.sos,#micBtn,.big,.ghost,.inp,.lead,.chal,.tierline div,.trial,#sayBtn,.rstats div,#cardImg{border-radius:14px}
 .sos{background:#FFD45C}
 .card{border:4px solid var(--navy);border-radius:22px;box-shadow:8px 8px 0 var(--navy);background:#FFFDF6}
 .ov{background:rgba(255,233,168,.96)}
@@ -165,7 +170,7 @@ body{background:#FFE9A8}
       <div class="logos"><img id="lgW" alt="Speak"><img id="lgV" alt=""></div>
       <h1 class="title">下樓梯<small>答對英文才能往下一樓</small></h1>
       <div id="chal" class="chal" hidden></div>
-      <ul class="rules"><li>尖刺天花板一直往下壓，<b>答對英文才能往下一樓</b></li><li>用說的答對，<b>一次下兩樓</b></li><li>被刺到會扣一顆心，<b>Team Speak 救援 3 次</b>：幫你搶答，或沒命時復活</li><li>撐越久折扣越多，<b>滿 2 分鐘現折 NT$1200</b></li></ul>
+      <ul class="rules"><li>尖刺天花板一直往下壓，<b>答對英文才能往下一樓</b></li><li>用說的答對，<b>一次下兩樓</b></li><li>被刺到會扣一顆心，<b>Team Speak 救援 3 次</b>：幫你搶答，或沒命時復活</li><li><b>兩分鐘內下 10 層樓，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
       <div class="tierline" id="tierline"></div>
       <label class="nm">你的名字（放在分享卡上）<input id="nameIn" class="inp" maxlength="12" placeholder="例如：小明" autocomplete="nickname"></label>
       <button id="startBtn" class="big" type="button">開始挑戰</button>
@@ -181,13 +186,11 @@ body{background:#FFE9A8}
       <h2 class="title" id="rTitle" style="font-size:18px"></h2>
       <div class="rstats" id="rStats"></div>
       <div class="lead" id="lead">
-        <div class="k">保留 Speak 折扣</div>
-        <div class="v">Speak 現折 NT$<span id="leadD">0</span></div>
-        <p id="leadTxt"></p>
-        <form id="leadForm"><input id="email" class="inp" type="email" required placeholder="you@email.com" autocomplete="email"><button type="submit">送出</button></form>
-        <p id="leadNote" class="note"></p>
+        <div class="k">🎁 遊戲獎勵</div>
+        <div class="v">Speak <span>14 天</span>免費試用</div>
+        <p>不用留 email、不綁信用卡，點一下就解鎖。</p>
+        <a id="trialBtn" class="trial" target="_blank" rel="noopener">立即解鎖 14 天免費試用 ↗</a>
       </div>
-      <div class="chal" id="noLead" hidden>撐滿 30 秒就能解鎖折扣，再挑戰一次！</div>
       <img id="cardImg" alt="分享卡">
       <p class="note" id="cardTip">手機長按圖片就能存下來分享</p>
       <div class="rbtns"><button id="againBtn" class="big" type="button">再玩一次</button><button id="copyBtn" class="ghost" type="button">複製挑戰連結</button><a id="dlBtn" class="ghost" download="speak-share.png" hidden>下載分享卡</a></div>
@@ -285,7 +288,7 @@ const BANK={
 };
 
 /* ================= 小朋友下樓梯 ================= */
-const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wrongMsg:'尖刺往下壓了',
+const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wrongMsg:'尖刺往下壓了',goal:{n:10,txt:'下 <em>10</em> 層樓',plain:'下 10 層樓',hud:n=>'已下 '+n+'/10 層'},
   rescues:[{id:'grab',label:'搶答'}],
   words:BANK.words,fills:BANK.fills,qas:BANK.qas,sents:BANK.sents,
   mix:t=>({word:.27-.07*t,fill:.27,qa:.26,sent:.2+.07*t}),
@@ -319,6 +322,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
     const k0=Math.floor(this.camF)-3,k1=Math.ceil(this.camF+VH/F)+1;
     for(let k=k0;k<=k1;k++){if(k<0)continue;const y=py(k);
       if(k%3===1){const wx=k%2?28:VW-88;c.fillStyle='#1B2A4A';c.fillRect(wx-3,y-73,66,50);c.fillStyle='#8FD3FF';c.fillRect(wx,y-70,60,44);c.fillStyle='#fff';c.fillRect(wx+29,y-70,2,44);c.fillRect(wx,y-49,60,2)}
+      this.wallDeco(c,k,y,now);
       // floor sign
       c.fillStyle='#1B2A4A';c.beginPath();c.arc(22,y-28,16,0,7);c.fill();c.fillStyle='#FFD45C';c.font='11px Bungee, sans-serif';c.textAlign='center';c.fillText('B'+k,22,y-24);c.textAlign='left'}
     // platforms: mixed styles + deco
@@ -340,7 +344,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
     {const side=kx<VW/2?1:-1;const tx=side>0?VW-34:62;this.bx=this.bx==null?tx:this.bx+(tx-this.bx)*.08;
       const fast=BUDDY.danger||BUDDY.cheer>0,hop=Math.abs(Math.sin(now*(fast?9:5)))*(BUDDY.cheer>0?26:fast?18:12),by=ky-hop;
       drawMember(c,'trainer',this.bx,by,now,BUDDY.cheer>0?'cheer':BUDDY.sayT>0?'wave':'idle',this.bx>VW/2?-1:1);drawCheerFx(c,this.bx,by-32,now);
-      BUDDY.hit={x:this.bx-20,y:by-64,w:40,h:68};if(S&&S.running){c.save();c.font='900 8px "Bungee",sans-serif';c.textAlign='center';c.fillStyle='#1B2A4A';c.fillRect(this.bx-22,by+3,44,11);c.fillStyle='#FFD45C';c.fillText('TRAINER',this.bx,by+12);c.restore()}
+      BUDDY.hit={x:this.bx-20,y:by-64,w:40,h:68};if(S&&S.running){c.save();c.font='900 8px "Bungee",sans-serif';c.textAlign='center';c.fillStyle='#1B2A4A';c.fillRect(this.bx-30,by+3,60,11);c.fillStyle='#FFD45C';c.fillText('TEAM SPEAK',this.bx,by+12);c.restore()}
       this.bub=[this.bx,by-64,this.bx>VW/2?-1:1]}
     c.restore();if(this.bub)drawBuddyBubble(c,this.bub[0],this.bub[1],this.bub[2])},
   drawPlat(c,k,x,y,now){const gold=k>0&&k%10===0,st=gold?-1:k===0?0:(k*7+3)%5;
@@ -359,6 +363,18 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
     else if(d===4){c.fillStyle='#5DBB63';for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(dx+i*4-2,y);c.lineTo(dx+i*4+sw*.6,y-8-(2-Math.abs(i))*3);c.lineTo(dx+i*4+2,y);c.fill()}}
     else if(d===5){const sx=dx+Math.sin(now*.4+k)*6;c.fillStyle='#9FD86B';c.beginPath();c.roundRect(sx-8,y-4,16,4,2);c.fill();c.fillStyle='#C98B4E';c.beginPath();c.arc(sx-1,y-7,5,0,7);c.fill();c.strokeStyle='#8A5A30';c.lineWidth=1.2;c.beginPath();c.arc(sx-1,y-7,2.5,0,5);c.stroke();c.strokeStyle='#9FD86B';c.beginPath();c.moveTo(sx+6,y-4);c.lineTo(sx+8,y-10);c.stroke()}
     else if(d===6){const by=y-30+Math.sin(now*2+k)*2;c.strokeStyle='#1B2A4A';c.lineWidth=1;c.beginPath();c.moveTo(dx,y);c.quadraticCurveTo(dx+sw*2,y-12,dx,by+9);c.stroke();c.fillStyle=['#E2463B','#2F6BFF','#FF7BAC'][k%3];c.beginPath();c.ellipse(dx,by,7,9,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.fillRect(dx-4,by-5,2,4)}},
+  wallDeco(c,k,y,now){const h=(k*37+11)%8,win=k%3===1,x=win?(k%2?VW-120:120):(k%2?84:VW-100),N='#1B2A4A';c.save();c.lineWidth=3;c.strokeStyle=N;
+    // painted wall stripe every floor
+    c.fillStyle=['#FFB3C1','#FFD45C','#9AD8FF','#C4F06E'][k%4];c.globalAlpha=.35;c.fillRect(0,y-8,VW,6);c.globalAlpha=1;
+    if(h===0){c.fillStyle='#fff';c.fillRect(x-22,y-70,44,34);c.strokeRect(x-22,y-70,44,34);c.fillStyle='#8FD3FF';c.fillRect(x-18,y-66,36,26);c.fillStyle='#7FC96B';c.beginPath();c.moveTo(x-18,y-40);c.lineTo(x-6,y-56);c.lineTo(x+4,y-46);c.lineTo(x+10,y-52);c.lineTo(x+18,y-40);c.fill();c.fillStyle='#FFD45C';c.beginPath();c.arc(x+10,y-60,4,0,7);c.fill()}
+    else if(h===1){c.fillStyle=N;c.fillRect(x-2,y-72,4,14);c.fillStyle='#FFD45C';c.beginPath();c.moveTo(x-12,y-58);c.lineTo(x+12,y-58);c.lineTo(x+7,y-46);c.lineTo(x-7,y-46);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,212,92,.25)';c.beginPath();c.moveTo(x-7,y-46);c.lineTo(x+7,y-46);c.lineTo(x+22,y-14);c.lineTo(x-22,y-14);c.fill()}
+    else if(h===2){c.beginPath();c.moveTo(x,y-74);c.lineTo(x,y-62);c.stroke();c.fillStyle='#E2463B';c.beginPath();c.moveTo(x-10,y-62);c.lineTo(x+10,y-62);c.lineTo(x+7,y-50);c.lineTo(x-7,y-50);c.closePath();c.fill();c.stroke();c.fillStyle='#4CB963';for(let i=-2;i<=2;i++){const sw=Math.sin(now*2+i)*2;c.beginPath();c.ellipse(x+i*6+sw,y-44+Math.abs(i)*4,4,8,i*.3,0,7);c.fill()}}
+    else if(h===3){c.fillStyle='#fff';c.beginPath();c.roundRect(x-30,y-72,60,26,10);c.fill();c.stroke();c.beginPath();c.moveTo(x-12,y-46);c.lineTo(x-18,y-36);c.lineTo(x-2,y-46);c.fill();c.fillStyle='#2F6BFF';c.font='12px Bungee, sans-serif';c.textAlign='center';c.fillText(['HELLO!','HI!','YES!','GO!','WOW!'][k%5],x,y-54);c.textAlign='left'}
+    else if(h===4){c.fillStyle='#fff';c.beginPath();c.arc(x,y-56,14,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x,y-56);c.lineTo(x,y-65);c.moveTo(x,y-56);c.lineTo(x+7,y-56);c.stroke()}
+    else if(h===5){c.lineWidth=2;c.beginPath();c.moveTo(0,y-70);c.quadraticCurveTo(VW/2,y-52,VW,y-70);c.stroke();for(let i=1;i<9;i++){const t=i/9,lx=VW*t,ly=(1-t)*(1-t)*(y-70)+2*(1-t)*t*(y-52)+t*t*(y-70);c.fillStyle=Math.floor(now*2+i)%2?['#FFD45C','#E2463B','#2F6BFF','#C4F06E'][i%4]:'#fff';c.beginPath();c.arc(lx,ly+5,4,0,7);c.fill()}}
+    else if(h===6){c.fillStyle='#2F6BFF';c.fillRect(x-14,y-74,28,36);c.strokeRect(x-14,y-74,28,36);c.fillStyle='#fff';c.font='16px sans-serif';c.textAlign='center';c.fillText('★',x,y-50);c.textAlign='left'}
+    else{c.fillStyle='#4CB963';c.font='14px sans-serif';c.fillText('♥',x-20,y-54);c.fillStyle='#E2463B';c.fillText('♥',x,y-64);c.fillStyle='#2F6BFF';c.fillText('✦',x+16,y-50)}
+    c.restore()},
   drawKid(c,x,y,air,scared,now){c.save();c.translate(Math.round(x),Math.round(y));const b=air?0:Math.round(Math.sin(now*6)*1);
     c.fillStyle='rgba(27,42,74,.18)';if(!air){c.beginPath();c.ellipse(0,2,14,3,0,0,7);c.fill()}
     c.fillStyle='#1B2A4A';c.fillRect(-7,-12,5,12);c.fillRect(2,-12,5,12);           // legs
@@ -382,7 +398,12 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
 /* ================= shared core: questions, speech, Team Speak, timer, discount, result card ================= */
 const $=s=>document.querySelector(s);
 const TOTAL=120;                                   // seconds to full clear
-const TIERS=[[30,800],[60,900],[90,1000],[120,1200]]; // survive N sec -> NT$ off
+const TIERS=[[30,800],[60,900],[90,1000],[120,1200]]; // survive N sec -> star level (second value is only a verdict key)
+const STARS={800:'★',900:'★★',1000:'★★★',1200:'👑'};
+// 14 天免費試用連結：填上後結算畫面的按鈕就會直接打開
+const TRIAL_URL='';
+const unlocked=win=>GAME.goal?GAME.score()>=GAME.goal.n:win;
+const goalText=()=>GAME.goal?'兩分鐘內'+GAME.goal.plain:'撐滿 2 分鐘';
 const discountFor=s=>{let d=0;for(const[t,v] of TIERS)if(s>=t)d=v;return d};
 const SHEET_URL='https://script.google.com/macros/s/AKfycbytMI6UI4jL2W0PApDs3NWb5lCeUHJEVFto3uKzvJg6HNtt1LLXG9KQVHZZ6N3fTjuW/exec';
 const SOS_MAX=3,HEARTS=3;
@@ -457,11 +478,13 @@ function offerRevive(){S.paused=true;$('#modal').hidden=false;$('#mTxt').textCon
   const n=document.createElement('button');n.className='ghost';n.type='button';n.textContent='結束挑戰';n.onclick=()=>{$('#modal').hidden=true;end(false)};b.append(y,n)}
 
 /* ---------- timer + tiers ---------- */
-function setupTiers(){const t=$('#tiers');t.innerHTML='';TIERS.forEach(([s,v])=>{const e=document.createElement('span');e.textContent='NT$'+v;e.dataset.s=s;e.style.left=(s/TOTAL*100)+'%';t.append(e)});
-  const tl=$('#tierline');tl.innerHTML='';TIERS.forEach(([s,v])=>{const d=document.createElement('div');d.innerHTML='撐 '+(s>=120?'滿 2 分':s+' 秒')+'<b>NT$'+v+'</b>';tl.append(d)})}
+function setupTiers(){const t=$('#tiers');t.innerHTML='';const e=document.createElement('span');e.textContent=GAME.goal?GAME.goal.hud(0)+' → 🎁 14 天試用':'🎁 14 天免費試用';e.dataset.s=TOTAL;e.style.left='100%';t.append(e);
+  const tl=$('#tierline');tl.innerHTML=GAME.goal?'<div class="goal"><em>2</em> 分鐘內<br>'+GAME.goal.txt+'<b>🎁 解鎖 Speak 14 天免費試用</b></div>':'<div class="goal">撐滿 <em>2</em> 分鐘<b>🎁 解鎖 Speak 14 天免費試用</b></div>'}
+function goalTick(){if(!GAME.goal||S.got.includes('goal'))return;const sp=$('#tiers span');if(!sp)return;const n=GAME.score();if(n!==S.lastGoal){S.lastGoal=n;sp.textContent=GAME.goal.hud(Math.min(n,GAME.goal.n))+' → 🎁 14 天試用'}
+  if(n>=GAME.goal.n){S.got.push('goal');sp.classList.add('got');sp.textContent='🎁 已解鎖 14 天試用！';SFX.tier();floatText('🎁 解鎖 14 天免費試用！','#F6DE27',24)}}
 function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function tickTime(){const t=Math.min(TOTAL,S.t);$('#tfill').style.width=(t/TOTAL*100)+'%';$('#tlabel').textContent=fmt(t)+' / 2:00';
-  for(const[s,v] of TIERS)if(t>=s&&!S.got.includes(s)){S.got.push(s);document.querySelector('#tiers span[data-s="'+s+'"]').classList.add('got');if(s<TOTAL){SFX.tier();floatText('解鎖現折 NT$'+v+'！','#F6DE27',22)}}
+  goalTick();if(!GAME.goal&&t>=TOTAL&&!S.got.includes(TOTAL)){S.got.push(TOTAL);document.querySelector('#tiers span').classList.add('got')}
   const left=TOTAL-S.t;$('#app').classList.toggle('final',left<=10);if(left<=10){const sec=Math.ceil(left);if(sec!==S.lastTick){S.lastTick=sec;SFX.tick()}}
   if(S.t>=TOTAL)end(true)}
 
@@ -513,21 +536,19 @@ function end(win){if(!S||!S.running)return;S.running=false;S.paused=true;if(win)
   const sec=Math.floor(Math.min(TOTAL,S.t)),d=discountFor(sec),score=GAME.score();S.result={win,sec,d,score};
   setTimeout(()=>showResult(win,sec,d,score),win?600:900)}
 function showResult(win,sec,d,score){$('#result').hidden=false;$('#result').scrollTop=0;
-  $('#rTitle').innerHTML=(win?'🎉 撐滿兩分鐘！':'挑戰結束')+'<small>'+GAME.verdict(d)[0]+'</small>';
+  const U=unlocked(win);$('#rTitle').innerHTML=(U?'🎉 '+(GAME.goal?GAME.goal.plain:'撐滿兩分鐘')+'，解鎖成功！':'挑戰結束')+'<small>'+GAME.verdict(d)[0]+'</small>';
   const st=$('#rStats');st.innerHTML='';[[fmt(sec),'撐了'],[GAME.scoreText(score),GAME.scoreName],[S.voice+' 次','用說的答對']].forEach(([v,k])=>{const e=document.createElement('div');const b=document.createElement('b');b.textContent=v;e.append(b,k);st.append(e)});
-  $('#lead').hidden=!d;$('#noLead').hidden=!!d;$('#leadD').textContent=d;$('#leadTxt').textContent='你撐了 '+fmt(sec)+'，解鎖現折 NT$'+d+'！留下 email，我們會在 2027/01/05 把折扣連結寄給你。';
-  $('#leadNote').className='note';$('#leadNote').textContent=SHEET_URL?'只用來寄折扣，不會拿去做別的事。':'';$('#email').value='';
+  const tb=$('#trialBtn'),ld=$('#lead');ld.classList.toggle('miss',!U);tb.hidden=!U;
+  ld.querySelector('.k').textContent=U?'🎁 成功解鎖':'🎁 差一點！';
+  ld.querySelector('p').textContent=U?'不用留 email、不綁信用卡，點一下就解鎖。':goalText()+'就能解鎖 Speak 14 天免費試用（不綁信用卡），再挑戰一次！';
+  if(TRIAL_URL)tb.href=TRIAL_URL;else tb.removeAttribute('href');
   makeCard(win,sec,d,score).then(url=>{$('#cardImg').src=url;const dl=$('#dlBtn');if(GAME_URL){dl.hidden=false;dl.href=url}else dl.hidden=true})}
 $('#againBtn').onclick=()=>begin(S?S.name:'');
 $('#copyBtn').onclick=()=>{const link=challengeLink();if(!link){toast('正式網站上才會有挑戰連結');return}
   const done=()=>toast('已複製挑戰連結，貼給朋友吧！');try{navigator.clipboard.writeText(link).then(done,()=>prompt('複製這個連結',link))}catch{toast(link,4000)}};
 function challengeLink(){if(!GAME_URL||!S||!S.result)return'';const u=new URL(GAME_URL);u.searchParams.set('c',S.result.score);if(S.name)u.searchParams.set('n',S.name);return u.toString()}
 function nowTW(){try{return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date())}catch{return new Date().toISOString().slice(0,16).replace('T',' ')}}
-$('#leadForm').onsubmit=e=>{e.preventDefault();const email=$('#email').value.trim(),note=$('#leadNote');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){note.className='err';note.textContent='email 格式好像不對，再檢查一次';return}
-  note.className='note';note.textContent='送出中…';
-  fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({date:nowTW(),email,role:GAME.title,charge:String(S.result.score),discount:String(S.result.d)})})
-   .then(()=>{note.className='ok';note.textContent='✅ 收到了！2027/01/05 會把 NT$'+S.result.d+' 折扣寄到 '+email})
-   .catch(()=>{note.className='err';note.textContent='送不出去，請截圖這個畫面保留紀錄（預覽環境不能送出，正式網站才會寫入）'})};
+$('#trialBtn').addEventListener('click',e=>{if(!TRIAL_URL){e.preventDefault();toast('試用連結準備中，請稍後再試')}});
 
 /* ---------- share card ---------- */
 
@@ -551,7 +572,7 @@ async function makeCard(win,sec,d,score){try{await document.fonts.ready}catch{}
   c.beginPath();c.moveTo(110,690);c.lineTo(130,668);c.lineTo(150,690);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(113,686,34,8);
   c.fillStyle=T.ink;c.font='900 30px "Noto Sans TC",sans-serif';wrapText(c,zh,84,738,W-170,38);c.font='700 24px "Noto Sans TC",sans-serif';c.fillStyle=T.accent;c.fillText(en,84,796);
   // discount + link
-  if(d){c.fillStyle='#F6DE27';c.fillRect(60,836,250,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,250,64);c.fillStyle='#021F59';c.font='900 30px "Noto Sans TC",sans-serif';c.fillText('現折 NT$'+d,78,880)}
+  c.fillStyle='#F6DE27';c.fillRect(60,836,330,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,330,64);c.fillStyle='#021F59';c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(unlocked(win)?'🎁 解鎖 14 天免費試用':'🎁 差一點解鎖試用',76,878)
   c.fillStyle=T.ink;c.font='700 22px "Noto Sans TC",sans-serif';c.textAlign='right';c.fillText('你敢挑戰嗎？',W-60,862);c.font='16px "Noto Sans TC",sans-serif';
   const link=GAME_URL?GAME_URL.replace(/^https?:\/\//,''):'usespeak.com';c.fillText(link,W-60,890);c.textAlign='left';
   return k.toDataURL('image/png')}
@@ -586,8 +607,8 @@ function drawMember(c,id,x,y,now,pose,face=1,sc=1.3){const L=TEAM_LOOK[id],up=po
   if(L.band){c.fillStyle=L.band;c.fillRect(-8,-42,16,2)}
   c.fillStyle='#1B2A4A';c.fillRect(-4,-36,2,2);c.fillRect(2,-36,2,2);c.fillRect(-2,-32,4,1);if(up||pose==='wave'){c.fillStyle='#E2463B';c.fillRect(-1,-32,3,2)}
   c.fillStyle='#FF9AA2';c.fillRect(-6,-33,2,1);c.fillRect(5,-33,2,1);c.restore()}
-function drawBuddyBubble(c,x,y,dir){if(BUDDY.sayT<=0||!S||!S.running)return;const t=BUDDY.say,d=BUDDY.danger;c.save();c.font='900 13px "Noto Sans TC",sans-serif';
-  const sub=S.sos>0?'點我或按下方按鈕・剩 '+S.sos+' 次':'',w=Math.max(c.measureText(t).width,sub?(c.font='700 10px "Noto Sans TC",sans-serif',c.measureText(sub).width):0)+18,h=sub?40:26;
+function drawBuddyBubble(c,x,y,dir,short){if(BUDDY.sayT<=0||!S||!S.running)return;const t=BUDDY.say,d=BUDDY.danger;c.save();c.font='900 13px "Noto Sans TC",sans-serif';
+  const sub=!short&&S.sos>0?'點我或按下方按鈕・剩 '+S.sos+' 次':'',w=Math.max(c.measureText(t).width,sub?(c.font='700 10px "Noto Sans TC",sans-serif',c.measureText(sub).width):0)+18,h=sub?40:26;
   let bx=dir>0?x+6:x-6-w;bx=Math.max(4,Math.min(VW-w-4,bx));const by=y-h;
   c.fillStyle=d?'#FFE3DF':'#fff';c.strokeStyle=d?'#E2463B':'#1B2A4A';c.lineWidth=2.5;c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.stroke();
   c.beginPath();c.moveTo(x-5,by+h-1);c.lineTo(x,by+h+8);c.lineTo(x+5,by+h-1);c.fill();c.beginPath();c.moveTo(x-5,by+h);c.lineTo(x,by+h+8);c.lineTo(x+5,by+h);c.stroke();
