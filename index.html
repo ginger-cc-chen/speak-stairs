@@ -300,12 +300,12 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
   addPlat(){const n=this.plats.length,prev=n?this.plats[n-1]:180;let x;do{x=70+Math.random()*220}while(n&&Math.abs(x-prev)<60);this.plats.push(x)},
   score(){return this.f},
   danger(){return this.f-this.c<1.6},
-  speed:t=>.29+.46*Math.min(1,t/TOTAL),
+  speed:t=>.95*(.29+.46*Math.min(1,t/TOTAL)),
   go(n){const from=this.f;this.f+=n;while(this.plats.length<this.f+16)this.addPlat();this.hop={from,to:this.f,t:0,dur:.3+.12*(n-1)}},
   onCorrect(m){if(m==='voice'){this.go(2);floatText('🎤 用說的，一次下兩樓！','#2F6BFF',30)}else this.go(1)},
   onWrong(){this.c+=.5;this.shake=.25},
   revive(){this.inv=1.6;this.c=this.f-2.2},
-  update(dt,t){const gap=this.f-this.c,v=this.speed(t)+Math.max(0,gap-4)*.86;this.c+=v*dt;
+  update(dt,t){const gap=this.f-this.c,v=this.speed(t)+Math.max(0,gap-4)*.86*.95;this.c+=v*dt;
     if(this.hop){this.hop.t+=dt;if(this.hop.t>=this.hop.dur)this.hop=null}
     this.camF+=(this.f-this.camF)*Math.min(1,dt*7);if(this.inv>0)this.inv-=dt;if(this.shake>0)this.shake-=dt;
     const dg=this.f-this.c<1.1;if(dg!==this.danger){this.danger=dg;$('#panel').classList.toggle('danger',dg)}
