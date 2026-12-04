@@ -292,7 +292,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
   rescues:[{id:'grab',label:'搶答'}],
   words:BANK.words,fills:BANK.fills,qas:BANK.qas,sents:BANK.sents,
   mix:t=>({word:.27-.07*t,fill:.27,qa:.26,sent:.2+.07*t}),
-  verdict(d){return({0:['剛下樓就被刺到…再來一次！',"Oops! Let's try again."],800:['樓梯新手，腳步有點抖','Nice try! Keep going!'],900:['下樓梯穩穩的，英文也穩穩的',"You're getting the hang of it!"],1000:['樓梯間常客，尖刺追不上你',"You're on fire!"],1200:['下樓梯之王！兩分鐘一路講到底','Unstoppable! You made it!']})[d]},
+  verdict(d){return({0:['最佳勇氣獎｜愛跟下樓都需要勇氣',"Oops! Let's try again."],800:['最佳新手獎｜愛像下樓梯，下完他就走','Nice try! Keep going!'],900:['最佳核心獎｜怎麼了，你累了，說好的，樓梯呢',"You're getting the hang of it!"],1000:['樓梯常客｜最美的不是下雨天，是和你一起下的樓梯',"You're on fire!"],1200:['下樓梯之王｜一路答對、一路向北，今天的樓梯王就是你！','Unstoppable! You made it!']})[d]},
   scoreText:n=>'地下 '+n+' 樓',chalText:n=>'下到了地下 '+n+' 樓',
   card:{font:"'Bungee'",bg:'#FFF3C9',frame:'#1B2A4A',ink:'#1B2A4A',accent:'#E2463B'},
   /* ---- state ---- */
@@ -570,7 +570,8 @@ async function makeCard(win,sec,d,score){try{await document.fonts.ready}catch{}
   // bubble
   const [zh,en]=GAME.verdict(d);c.fillStyle='#fff';c.strokeStyle=T.ink;c.lineWidth=5;c.beginPath();c.rect(60,690,W-120,124);c.fill();c.stroke();
   c.beginPath();c.moveTo(110,690);c.lineTo(130,668);c.lineTo(150,690);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(113,686,34,8);
-  c.fillStyle=T.ink;c.font='900 30px "Noto Sans TC",sans-serif';wrapText(c,zh,84,738,W-170,38);c.font='700 24px "Noto Sans TC",sans-serif';c.fillStyle=T.accent;c.fillText(en,84,796);
+  if(zh.includes('｜')){const [lab,txt]=zh.split('｜');c.fillStyle=T.accent;c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(lab,84,730);c.fillStyle=T.ink;c.font='700 25px "Noto Sans TC",sans-serif';wrapText(c,txt,84,772,W-170,32)}
+  else{c.fillStyle=T.ink;c.font='900 30px "Noto Sans TC",sans-serif';wrapText(c,zh,84,738,W-170,38);c.font='700 24px "Noto Sans TC",sans-serif';c.fillStyle=T.accent;c.fillText(en,84,796)}
   // discount + link
   c.fillStyle='#F6DE27';c.fillRect(60,836,330,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,330,64);c.fillStyle='#021F59';c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(unlocked(win)?'🎁 解鎖 14 天免費試用':'🎁 差一點解鎖試用',76,878)
   c.fillStyle=T.ink;c.font='700 22px "Noto Sans TC",sans-serif';c.textAlign='right';c.fillText('你敢挑戰嗎？',W-60,862);c.font='16px "Noto Sans TC",sans-serif';
