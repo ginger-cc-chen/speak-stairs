@@ -150,6 +150,30 @@ body{background:#FFE9A8}
 .big{background:#E2463B}
 .tierline div:last-child{background:#FFD45C}
 #app.final #stage::after{box-shadow:inset 0 0 0 6px #E2463B}
+/* 手機：頂部只留愛心、樓層、時間條；題目區固定高度，按鈕不跳位 */
+#sosCount,#tiers{display:none}
+#hud{gap:5px;padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:6px}
+#hearts{min-width:0}
+#panel{flex:none;height:calc(290px + env(safe-area-inset-bottom,0px));min-height:0;gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.qhead{min-height:44px;gap:6px}
+#heard{min-width:0}
+#sayBtn,#micBtn{flex:none;width:44px;height:44px;min-height:44px;padding:0;font-size:18px;display:grid;place-items:center}
+#micBtn.on{background:#E2463B}
+#micBtn.off,#micBtn:disabled{background:#e6e0cc!important;color:#a59f8a;border-color:#a59f8a;box-shadow:none;position:relative;filter:grayscale(1)}
+#micBtn.off::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:3px;margin-top:-1px;background:#E2463B;transform:rotate(-45deg)}
+#sosBox .sos{min-width:56px;height:44px;min-height:44px;padding:0 8px;font-size:15px;white-space:nowrap}
+.qfoot{display:none}
+#qtext{height:52px;overflow:hidden;display:flex;align-items:center;flex-wrap:wrap;align-content:center;line-height:1.25}
+#qtext .en{font-size:1em}#qtext .who{font-size:.72em;width:100%}
+#qtext .msg{width:100%;padding:0;font-size:17px}
+#qsub{height:20px;min-height:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#qsub.combo{color:#fff;background:#E2463B;font-weight:900;padding:0 8px;border-radius:8px;line-height:20px;animation:pulse .5s infinite alternate}
+#opts{flex:1;min-height:0;align-content:start}
+#opts .opt{min-height:44px}
+#opts.long{gap:6px}
+#opts.long .opt{height:44px;min-height:44px;padding:2px 10px;display:flex;align-items:center;line-height:1.15;overflow:hidden}
+#result #againBtn{width:100%}
+@media (max-height:600px){#panel{height:calc(284px + env(safe-area-inset-bottom,0px));gap:4px}#qtext{height:46px}}
 </style>
 <div id="app">
   <header id="hud">
@@ -170,7 +194,7 @@ body{background:#FFE9A8}
       <div class="logos"><img id="lgW" alt="Speak"><img id="lgV" alt=""></div>
       <h1 class="title">下樓梯<small>答對英文才能往下一樓</small></h1>
       <div id="chal" class="chal" hidden></div>
-      <ul class="rules"><li>尖刺天花板一直往下壓，<b>答對英文才能往下一樓</b></li><li>用說的答對，<b>一次下兩樓</b></li><li>被刺到會扣一顆心，<b>Team Speak 救援 3 次</b>：幫你搶答，或沒命時復活</li><li><b>兩分鐘內下 10 層樓，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
+      <ul class="rules"><li>尖刺天花板一直往下壓，<b>點對英文答案就往下一樓</b></li><li><b>連對 2 題</b>，下一題 5 秒內答對，<b>一次下 3 樓</b></li><li>被刺到扣一顆心、往下掉，<b>掉下去的樓不算進度</b></li><li>卡住點「救援」找 Team Speak 搶答；想用說的再點 🎤</li><li class="trialP"><b>兩分鐘內下 10 層樓，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
       <div class="tierline" id="tierline"></div>
       <label class="nm">你的名字（放在分享卡上）<input id="nameIn" class="inp" maxlength="12" placeholder="例如：小明" autocomplete="nickname"></label>
       <button id="startBtn" class="big" type="button">開始挑戰</button>
@@ -293,23 +317,32 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
   words:BANK.words,fills:BANK.fills,qas:BANK.qas,sents:BANK.sents,
   mix:t=>({word:.27-.07*t,fill:.27,qa:.26,sent:.2+.07*t}),
   verdict(d){return({0:['最佳勇氣獎｜愛跟下樓都需要勇氣',"Oops! Let's try again."],800:['最佳新手獎｜愛像下樓梯，下完他就走','Nice try! Keep going!'],900:['最佳核心獎｜怎麼了，你累了，說好的，樓梯呢',"You're getting the hang of it!"],1000:['樓梯常客｜最美的不是下雨天，是和你一起下的樓梯',"You're on fire!"],1200:['下樓梯之王｜一路答對、一路向北，今天的樓梯王就是你！','Unstoppable! You made it!']})[d]},
-  scoreText:n=>'地下 '+n+' 樓',chalText:n=>'下到了地下 '+n+' 樓',
+  scoreText:n=>n>=10?'已下 '+n+' 樓 🎉':'已下 '+n+'/10 樓',chalText:n=>'下到了地下 '+n+' 樓',
   card:{font:"'Bungee'",bg:'#FFF3C9',frame:'#1B2A4A',ink:'#1B2A4A',accent:'#E2463B'},
   /* ---- state ---- */
-  init(){this.f=0;this.c=-1.6;this.camF=0;this.hop=null;this.plats=[];for(let i=0;i<30;i++)this.addPlat();this.inv=0;this.shake=0;this.danger=false},
+  init(){this.prog=0;this.streak=0;this.fx=0;this.f=0;this.c=-1.6;this.camF=0;this.hop=null;this.plats=[];for(let i=0;i<30;i++)this.addPlat();this.inv=0;this.shake=0;this.danger=false},
   addPlat(){const n=this.plats.length,prev=n?this.plats[n-1]:180;let x;do{x=70+Math.random()*220}while(n&&Math.abs(x-prev)<60);this.plats.push(x)},
-  score(){return this.f},
+  /* 有效進度只算「答題」下的樓；被刺掉下去的樓（this.f）只是動畫，不算通關 */
+  score(){return this.prog},
   danger(){return this.f-this.c<1.6},
   speed:t=>.95*(.29+.46*Math.min(1,t/TOTAL)),
   go(n){const from=this.f;this.f+=n;while(this.plats.length<this.f+16)this.addPlat();this.hop={from,to:this.f,t:0,dur:.3+.12*(n-1)}},
-  onCorrect(m){if(m==='voice'){this.go(2);floatText('🎤 用說的，一次下兩樓！','#2F6BFF',30)}else this.go(1)},
-  onWrong(){this.c+=.5;this.shake=.25},
-  revive(){this.inv=1.6;this.c=this.f-2.2},
+  /* 連跳：連對 2 題 → 下一題 5 秒內答對下 3 樓（不跟語音的 2 樓疊加）；答錯、受傷、救援、重玩都清掉 */
+  onCorrect(m,q){let n;const combo=m!=='sos'&&q&&q.combo&&!q.comboOut&&S.t-q.t0<=5;
+    if(m==='sos'){n=1;this.streak=0}
+    else if(combo){n=3;this.streak=0;this.fx=.8;floatText('⚡ 連跳！一次下 3 樓','#E2463B',30);SFX.tier()}
+    else{n=m==='voice'?2:1;this.streak=q&&q.combo?0:this.streak+1;if(m==='voice')floatText('🎤 用說的，一次下兩樓！','#2F6BFF',30)}
+    this.prog+=n;this.go(n)},
+  breakCombo(){this.streak=0;if(S&&S.q&&S.q.combo&&!S.q.comboOut){S.q.comboOut=true;comboUi(false)}},
+  onWrong(){this.c+=.5;this.shake=.25;this.breakCombo()},
+  revive(){this.inv=1.6;this.c=this.f-2.2;this.breakCombo()},
   update(dt,t){const gap=this.f-this.c,v=this.speed(t)+Math.max(0,gap-4)*.86*.95;this.c+=v*dt;
     if(this.hop){this.hop.t+=dt;if(this.hop.t>=this.hop.dur)this.hop=null}
     this.camF+=(this.f-this.camF)*Math.min(1,dt*7);if(this.inv>0)this.inv-=dt;if(this.shake>0)this.shake-=dt;
     const dg=this.f-this.c<1.1;if(dg!==this.danger){this.danger=dg;$('#panel').classList.toggle('danger',dg)}
-    if(this.f-this.c<=.35&&this.inv<=0){this.inv=1.3;this.shake=.45;this.go(2);this.c+=.4;loseHeart('被尖刺刺到了！')}},
+    if(this.fx>0)this.fx-=dt;
+    if(S.q&&S.q.combo&&!S.q.comboOut){const left=5-(S.t-S.q.t0);if(left<=0){S.q.comboOut=true;comboUi(false)}else comboUi(true,left)}
+    if(this.f-this.c<=.35&&this.inv<=0){this.inv=1.3;this.shake=.45;this.go(2);this.c+=.4;this.breakCombo();floatText('掉下 2 樓（不算進度）','#E2463B',46);loseHeart('被尖刺刺到了！')}},
   /* ---- drawing ---- */
   render(c,t,now){const F=72,Y0=Math.max(150,VH*.5),py=k=>Y0+(k-this.camF)*F;
     c.save();if(this.shake>0)c.translate((Math.random()-.5)*8,(Math.random()-.5)*6);
@@ -331,6 +364,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
     let kx,ky,air=0;if(this.hop){const p=Math.min(1,this.hop.t/this.hop.dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;kx=this.plats[this.hop.from]+(this.plats[this.hop.to]-this.plats[this.hop.from])*e;ky=py(this.hop.from)+(py(this.hop.to)-py(this.hop.from))*e-Math.sin(Math.PI*p)*34;air=1}
     else{kx=this.plats[this.f];ky=py(this.f)}
     if(!(this.inv>0&&Math.floor(now*12)%2))this.drawKid(c,kx,ky,air,this.f-this.c<1.1,now);
+    if(this.fx>0){c.save();c.globalAlpha=Math.min(1,this.fx*2);for(let i=0;i<10;i++){const a=i/10*Math.PI*2+now*4,r=22+(.8-this.fx)*40;c.fillStyle=i%2?'#FFD45C':'#E2463B';c.fillRect(kx+Math.cos(a)*r-3,ky-28+Math.sin(a)*r-3,6,6)}c.restore()}
     // spike ceiling
     const tip=py(this.c)+.35*F-46;
     if(tip>-40){c.fillStyle='#1B2A4A';c.fillRect(-10,-10,VW+20,tip-14+10);
@@ -629,6 +663,67 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,((ts-last)/1
 document.addEventListener('keydown',e=>{if(!S||!S.running||S.paused)return;if(e.target.tagName==='INPUT')return;
   const n=+e.key||({a:1,b:2,c:3}[e.key.toLowerCase()]||0);if(n>=1&&n<=3&&!(GAME.key&&/^[sS]$/.test(e.key))){const b=document.querySelectorAll('.opt')[n-1];if(b&&!b.disabled)b.click()}else if(GAME.key&&GAME.key(e))e.preventDefault()});
 GAME.init();initStart();requestAnimationFrame(loop);
+
+/* ================= 下樓梯專用調整（只會被 build.py 接在 stairs.html 的 core.js 後面）=================
+   共用的 core.js 不動，烤肉版完全不受影響。這裡重新指定 core 裡的幾個函式，只對下樓梯生效：
+   - 不自動開麥，玩家主動點 🎤 才開
+   - 語音、重聽、救援放到題目旁；頂部只留愛心、樓層、時間條
+   - 連跳提示、題目字體自動縮放（長題不把按鈕擠出去）
+   - 結算順序：成績 → 再玩一次 → 分享卡；重玩倒數前先清舊畫面
+   - 沒有正式試用網址（TRIAL_URL 空）就不出現任何試用承諾 */
+
+/* ---- layout: move mic / rescue next to the question ---- */
+$('.qhead').append($('#micBtn'),$('#sosBox'));
+$('#micLabel').textContent='🎤';
+$('#sayBtn').textContent='🔊';$('#sayBtn').title='重聽題目';$('#sayBtn').setAttribute('aria-label','重聽題目');
+$('#rStats').after($('#againBtn'));
+
+/* ---- mic: icon button, clearly off when blocked ---- */
+setMic=function(state){const b=$('#micBtn'),l=$('#micLabel');b.classList.remove('on','off');
+  if(state==='none'||state==='denied'){b.disabled=true;b.classList.add('off');l.textContent='🎤';const why=state==='denied'?'麥克風被擋住了，請點選作答':micWhy();b.title=why;b.setAttribute('aria-label',why);return}
+  b.disabled=false;const on=state==='listening'||state==='starting';b.classList.toggle('on',on);l.textContent=state==='starting'?'…':'🎤';
+  const tip=on?'聆聽中，點我停止':'點我用說的作答';b.title=tip;b.setAttribute('aria-label',tip)};
+
+/* ---- start: no auto mic ---- */
+$('#startBtn').onclick=()=>{beep(1,.01,'sine',.0001);const name=$('#nameIn').value.trim();try{localStorage.setItem('speakName',name)}catch{}begin(name)};
+
+/* ---- rescue button: compact, beside the question ---- */
+drawSos=function(){const box=$('#sosBox');box.innerHTML='';const n=S?S.sos:SOS_MAX,b=document.createElement('button');b.type='button';b.className='sos';
+  b.textContent='救援 '+n;b.title='Team Speak 救援：幫你搶答（剩 '+n+' 次）';b.setAttribute('aria-label',b.title);
+  b.disabled=!S||!S.running||n<=0||!S.q;b.onclick=()=>rescue('grab');box.append(b)};
+
+/* ---- question: fit long text, combo banner ---- */
+function fitQ(){const el=$('#qtext');let fs=20;el.style.fontSize=fs+'px';while(el.scrollHeight>el.clientHeight+1&&fs>12){fs--;el.style.fontSize=fs+'px'}
+  for(const b of document.querySelectorAll('#opts.long .opt')){let f=15;b.style.fontSize=f+'px';while(b.scrollHeight>b.clientHeight+1&&f>11){f--;b.style.fontSize=f+'px'}}}
+function comboUi(on,left){const sub=$('#qsub');if(on){sub.classList.add('combo');sub.textContent='⚡ 5 秒內答對，下 3 樓　'+Math.max(0,left).toFixed(1)+' 秒'}
+  else{sub.classList.remove('combo');if(S&&S.q)sub.textContent=S.q.sub0||''}}
+const _renderQ=renderQ;
+renderQ=function(){_renderQ();const q=S.q;$('#qsub').classList.remove('combo');
+  if(q){q.sub0=$('#qsub').textContent;if(GAME.streak>=2&&!q.combo){q.combo=true;q.t0=S.t;comboUi(true,5)}}
+  fitQ()};
+addEventListener('resize',()=>{if(S&&S.q)fitQ()});
+
+/* ---- replay: wipe old time / question / floor before the 3-2-1 ---- */
+const _begin=begin;
+begin=function(name){clearTimeout(toastT);$('#toast').classList.remove('show');document.querySelectorAll('#stage .float').forEach(e=>e.remove());
+  $('#tfill').style.width='0%';$('#tlabel').textContent='0:00 / 2:00';$('#app').classList.remove('final');$('#panel').classList.remove('danger');$('#heard').textContent='';
+  _begin(name);panelMsg('準備好了嗎？<small>答對英文才能往下一樓</small>');$('#qsub').classList.remove('combo')};
+
+/* ---- trial promise only when there is a real URL ---- */
+goalTick=function(){if(!GAME.goal||S.got.includes('goal'))return;if(GAME.score()>=GAME.goal.n){S.got.push('goal');SFX.tier();floatText(TRIAL_URL?'🎁 解鎖 14 天免費試用！':'🎉 下到 10 樓，過關！','#F6DE27',24)}};
+if(!TRIAL_URL){$('#tierline').innerHTML='<div class="goal"><em>2</em> 分鐘內<br>'+GAME.goal.txt+'</div>';document.querySelectorAll('.rules .trialP').forEach(e=>e.remove())}
+const _showResult=showResult;
+showResult=function(win,sec,d,score){_showResult(win,sec,d,score);
+  if(!TRIAL_URL){$('#lead').hidden=true;const t=$('#rTitle').firstChild;if(t&&t.nodeType===3)t.textContent=unlocked(win)?'🎉 '+GAME.goal.plain+'，過關！':'挑戰結束'}};
+/* share card: same as core, but the yellow box only promises the trial when the URL exists */
+const _makeCard=makeCard;
+makeCard=async function(win,sec,d,score){if(TRIAL_URL)return _makeCard(win,sec,d,score);
+  const url=await _makeCard(win,sec,d,score),img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src=url});
+  const k=document.createElement('canvas');k.width=img.width||720;k.height=img.height||960;const c=k.getContext('2d');c.drawImage(img,0,0);const T=GAME.card;
+  c.fillStyle=T.bg;c.fillRect(56,832,340,72);c.fillStyle='#F6DE27';c.fillRect(60,836,330,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,330,64);
+  c.fillStyle='#021F59';c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(unlocked(win)?'🏁 兩分鐘下到 10 樓！':'🏁 下次下得更深！',76,878);return k.toDataURL('image/png')};
+drawSos();
+
 
 </script>
 
