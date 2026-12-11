@@ -117,7 +117,7 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .lead p{margin:0;font-size:13px;line-height:1.5}
 .lead form{display:flex;gap:6px}
 .lead form .inp{flex:1;padding:8px}
-.lead .trial{display:block;text-align:center;text-decoration:none;cursor:pointer;border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;font-size:17px;padding:12px;box-shadow:3px 3px 0 var(--navy)}
+.lead .trial{display:block;text-align:center;text-decoration:none;cursor:pointer;border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;font-size:min(17px,4.9vw);padding:12px 6px;box-shadow:3px 3px 0 var(--navy)}
 .lead form button{border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;padding:0 14px}
 #leadNote.ok{color:#1d7a2e;font-weight:700}
 #leadNote.err{color:var(--red);font-weight:700}
@@ -194,7 +194,7 @@ body{background:#FFE9A8}
       <div class="logos"><img id="lgW" alt="Speak"><img id="lgV" alt=""></div>
       <h1 class="title">下樓梯<small>答對英文才能往下一樓</small></h1>
       <div id="chal" class="chal" hidden></div>
-      <ul class="rules"><li>尖刺天花板一直往下壓，<b>點對英文答案就往下一樓</b></li><li><b>連對 2 題</b>，下一題 5 秒內答對，<b>一次下 3 樓</b></li><li>被刺到扣一顆心、往下掉，<b>掉下去的樓不算進度</b></li><li>卡住點「救援」找 Team Speak 搶答；想用說的再點 🎤</li><li class="trialP"><b>兩分鐘內下 10 層樓，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
+      <ul class="rules"><li>尖刺天花板一直往下壓，<b>點對英文答案就往下一樓</b></li><li><b>連對 2 題</b>，下一題 5 秒內答對，<b>一次下 3 樓</b></li><li>被刺到扣一顆心、往下掉，<b>掉下去的樓不算進度</b></li><li>卡住點「救援」找 Team Speak 搶答；想用說的再點 🎤</li><li class="trialP"><b>兩分鐘內下 10 層樓，就能兌換 Speak 14 天免費試用 (免綁信用卡)</b></li></ul>
       <div class="tierline" id="tierline"></div>
       <label class="nm">你的名字（放在分享卡上）<input id="nameIn" class="inp" maxlength="12" placeholder="例如：小明" autocomplete="nickname"></label>
       <button id="startBtn" class="big" type="button">開始挑戰</button>
@@ -212,8 +212,8 @@ body{background:#FFE9A8}
       <div class="lead" id="lead">
         <div class="k">🎁 遊戲獎勵</div>
         <div class="v">Speak <span>14 天</span>免費試用</div>
-        <p>不用留 email、不綁信用卡，點一下就解鎖。</p>
-        <a id="trialBtn" class="trial" target="_blank" rel="noopener">立即解鎖 14 天免費試用 ↗</a>
+        <p></p>
+        <a id="trialBtn" class="trial" target="_blank" rel="noopener"><span style="white-space:nowrap">兌換 Speak 14 天免費試用</span> <span style="white-space:nowrap">(免綁信用卡)</span></a>
       </div>
       <img id="cardImg" alt="分享卡">
       <p class="note" id="cardTip">手機長按圖片就能存下來分享</p>
@@ -435,7 +435,7 @@ const TOTAL=120;                                   // seconds to full clear
 const TIERS=[[30,800],[60,900],[90,1000],[120,1200]]; // survive N sec -> star level (second value is only a verdict key)
 const STARS={800:'★',900:'★★',1000:'★★★',1200:'👑'};
 // 14 天免費試用連結：填上後結算畫面的按鈕就會直接打開
-const TRIAL_URL='';
+const TRIAL_URL='https://app.speak.com/tw-zh/unlock/tw-26dec-web-unlock';
 const unlocked=win=>GAME.goal?GAME.score()>=GAME.goal.n:win;
 const goalText=()=>GAME.goal?'兩分鐘內'+GAME.goal.plain:'撐滿 2 分鐘';
 const discountFor=s=>{let d=0;for(const[t,v] of TIERS)if(s>=t)d=v;return d};
@@ -513,7 +513,7 @@ function offerRevive(){S.paused=true;$('#modal').hidden=false;$('#mTxt').textCon
 
 /* ---------- timer + tiers ---------- */
 function setupTiers(){const t=$('#tiers');t.innerHTML='';const e=document.createElement('span');e.textContent=GAME.goal?GAME.goal.hud(0)+' → 🎁 14 天試用':'🎁 14 天免費試用';e.dataset.s=TOTAL;e.style.left='100%';t.append(e);
-  const tl=$('#tierline');tl.innerHTML=GAME.goal?'<div class="goal"><em>2</em> 分鐘內<br>'+GAME.goal.txt+'<b>🎁 解鎖 Speak 14 天免費試用</b></div>':'<div class="goal">撐滿 <em>2</em> 分鐘<b>🎁 解鎖 Speak 14 天免費試用</b></div>'}
+  const tl=$('#tierline');tl.innerHTML=GAME.goal?'<div class="goal"><em>2</em> 分鐘內<br>'+GAME.goal.txt+'<b>🎁 兌換 Speak 14 天免費試用</b></div>':'<div class="goal">撐滿 <em>2</em> 分鐘<b>🎁 兌換 Speak 14 天免費試用</b></div>'}
 function goalTick(){if(!GAME.goal||S.got.includes('goal'))return;const sp=$('#tiers span');if(!sp)return;const n=GAME.score();if(n!==S.lastGoal){S.lastGoal=n;sp.textContent=GAME.goal.hud(Math.min(n,GAME.goal.n))+' → 🎁 14 天試用'}
   if(n>=GAME.goal.n){S.got.push('goal');sp.classList.add('got');sp.textContent='🎁 已解鎖 14 天試用！';SFX.tier();floatText('🎁 解鎖 14 天免費試用！','#F6DE27',24)}}
 function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -574,7 +574,7 @@ function showResult(win,sec,d,score){$('#result').hidden=false;$('#result').scro
   const st=$('#rStats');st.innerHTML='';[[fmt(sec),'撐了'],[GAME.scoreText(score),GAME.scoreName],[S.voice+' 次','用說的答對']].forEach(([v,k])=>{const e=document.createElement('div');const b=document.createElement('b');b.textContent=v;e.append(b,k);st.append(e)});
   const tb=$('#trialBtn'),ld=$('#lead');ld.classList.toggle('miss',!U);tb.hidden=!U;
   ld.querySelector('.k').textContent=U?'🎁 成功解鎖':'🎁 差一點！';
-  ld.querySelector('p').textContent=U?'不用留 email、不綁信用卡，點一下就解鎖。':goalText()+'就能解鎖 Speak 14 天免費試用（不綁信用卡），再挑戰一次！';
+  ld.querySelector('p').textContent=U?'':goalText()+'就能兌換 Speak 14 天免費試用 (免綁信用卡)，再挑戰一次！';ld.querySelector('p').hidden=U;ld.querySelector('.v').hidden=U;
   if(TRIAL_URL)tb.href=TRIAL_URL;else tb.removeAttribute('href');
   makeCard(win,sec,d,score).then(url=>{$('#cardImg').src=url;const dl=$('#dlBtn');if(GAME_URL){dl.hidden=false;dl.href=url}else dl.hidden=true})}
 $('#againBtn').onclick=()=>begin(S?S.name:'');
