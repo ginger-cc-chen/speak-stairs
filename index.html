@@ -317,7 +317,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
   words:BANK.words,fills:BANK.fills,qas:BANK.qas,sents:BANK.sents,
   mix:t=>({word:.27-.07*t,fill:.27,qa:.26,sent:.2+.07*t}),
   verdict(d){return({0:['最佳勇氣獎｜愛跟下樓都需要勇氣',"Oops! Let's try again."],800:['最佳新手獎｜愛像下樓梯，下完他就走','Nice try! Keep going!'],900:['最佳核心獎｜怎麼了，你累了，說好的，樓梯呢',"You're getting the hang of it!"],1000:['樓梯常客｜最美的不是下雨天，是和你一起下的樓梯',"You're on fire!"],1200:['下樓梯之王｜一路答對、一路向北，今天的樓梯王就是你！','Unstoppable! You made it!']})[d]},
-  scoreText:n=>n>=10?'已下 '+n+' 樓 🎉':'已下 '+n+'/10 樓',chalText:n=>'下到了地下 '+n+' 樓',
+  scoreText:n=>n>=10?'已下 '+n+' 樓 🎉':'已下 '+n+'/10 樓',chalText:n=>'下到了 B'+n,
   card:{font:"'Bungee'",bg:'#FFF3C9',frame:'#1B2A4A',ink:'#1B2A4A',accent:'#E2463B'},
   /* ---- state ---- */
   init(){this.prog=0;this.streak=0;this.fx=0;this.f=0;this.c=-1.6;this.camF=0;this.hop=null;this.plats=[];for(let i=0;i<30;i++)this.addPlat();this.inv=0;this.shake=0;this.danger=false},
@@ -357,7 +357,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
       if(k%3===1){const wx=k%2?28:VW-88;c.fillStyle='#1B2A4A';c.fillRect(wx-3,y-73,66,50);c.fillStyle='#8FD3FF';c.fillRect(wx,y-70,60,44);c.fillStyle='#fff';c.fillRect(wx+29,y-70,2,44);c.fillRect(wx,y-49,60,2)}
       this.wallDeco(c,k,y,now);
       // floor sign
-      c.font='900 11px "Noto Sans TC", sans-serif';const fl='地下'+k+'樓',fw=c.measureText(fl).width+12;c.fillStyle='#1B2A4A';c.beginPath();c.roundRect(4,y-38,fw,20,10);c.fill();c.fillStyle='#FFD45C';c.textAlign='center';c.fillText(fl,4+fw/2,y-24);c.textAlign='left'}
+      c.font='900 11px "Noto Sans TC", sans-serif';const fl=k?'B'+k:'1F',fw=c.measureText(fl).width+12;c.fillStyle='#1B2A4A';c.beginPath();c.roundRect(4,y-38,fw,20,10);c.fill();c.fillStyle='#FFD45C';c.textAlign='center';c.fillText(fl,4+fw/2,y-24);c.textAlign='left'}
     // platforms: mixed styles + deco
     for(let k=Math.max(0,k0);k<=k1;k++){const x=this.plats[k];if(x==null)continue;this.drawPlat(c,k,x,py(k),now)}
     // kid
@@ -388,7 +388,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
     else if(st===3){c.save();c.beginPath();c.roundRect(x-48,y+2,96,10,5);c.clip();c.fillStyle='#fff';c.fillRect(x-48,y+2,96,10);c.fillStyle='#FF7BAC';for(let i=-60;i<50;i+=12){c.beginPath();c.moveTo(x+i,y+12);c.lineTo(x+i+6,y+12);c.lineTo(x+i+12,y+2);c.lineTo(x+i+6,y+2);c.fill()}c.restore()}
     else if(st===4){c.fillStyle='#fff';for(const [a,r] of [[-36,8],[-18,10],[2,9],[22,10],[38,8]]){c.beginPath();c.arc(x+a,y+8,r,0,7);c.fill()}c.fillStyle='#D6ECFF';c.fillRect(x-44,y+10,88,4)}
     else{c.fillStyle=gold?'#FFD45C':'#F6A65A';c.beginPath();c.roundRect(x-48,y+2,96,10,5);c.fill();c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<6;i++)c.fillRect(x-40+i*15+(k*7%9),y+4+(i%2)*3,3,2)}
-    if(gold){c.fillStyle='#1B2A4A';c.font='900 11px "Noto Sans TC", sans-serif';c.textAlign='center';c.fillText('地下'+k+'樓 🎉',x,y+28);c.textAlign='left';
+    if(gold){c.fillStyle='#1B2A4A';c.font='900 11px "Noto Sans TC", sans-serif';c.textAlign='center';c.fillText('B'+k+' 🎉',x,y+28);c.textAlign='left';
       c.strokeStyle='#1B2A4A';c.lineWidth=1.5;c.beginPath();c.moveTo(x-46,y);c.quadraticCurveTo(x,y-12,x+46,y);c.stroke();for(let i=0;i<7;i++){const fx=x-40+i*13.3,fy=y-3-Math.sin(i/6*Math.PI)*8;c.fillStyle=['#E2463B','#2F6BFF','#5DBB63','#FF7BAC'][i%4];c.beginPath();c.moveTo(fx-4,fy);c.lineTo(fx+4,fy);c.lineTo(fx,fy+7);c.fill()}return}
     if(k===0)return;const d=(k*5+1)%7,dx=x+(k%2?-36:34),sw=Math.sin(now*2+k)*1.5;
     if(d===1){for(const [o,col] of [[-7,'#FF7BAC'],[0,'#FFD45C'],[7,'#B892FF']]){c.strokeStyle='#3E9A4A';c.lineWidth=2;c.beginPath();c.moveTo(dx+o,y);c.lineTo(dx+o+sw*.5,y-12);c.stroke();c.fillStyle=col;for(let a=0;a<5;a++){c.beginPath();c.arc(dx+o+sw*.5+Math.cos(a*1.26)*3,y-13+Math.sin(a*1.26)*3,2.4,0,7);c.fill()}c.fillStyle='#fff';c.beginPath();c.arc(dx+o+sw*.5,y-13,1.6,0,7);c.fill()}}
@@ -426,7 +426,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
     for(let i=0;i<4;i++){const px=x+80+((i*157)%(w-160)),py=y+60+i*80;c.fillStyle='#1B2A4A';c.beginPath();c.roundRect(px-70,py,140,22,8);c.fill();c.fillStyle=i===3?'#FFD45C':'#F6A65A';c.beginPath();c.roundRect(px-67,py+3,134,14,6);c.fill()}
     c.fillStyle='#1B2A4A';c.fillRect(x,y,w,40);c.fillStyle='#E2463B';for(let i=0;i<w;i+=30){c.beginPath();c.moveTo(x+i,y+40);c.lineTo(x+i+15,y+64);c.lineTo(x+i+30,y+40);c.fill()}
     c.translate(x+80+((3*157)%(w-160)),y+300);c.scale(2.6,2.6);this.drawKid(c,0,0,0,false,0);c.restore();
-    c.fillStyle='#1B2A4A';c.font='900 26px "Noto Sans TC", sans-serif';c.textAlign='right';c.fillText('地下 '+score+' 樓',x+w-20,y+h-20);c.textAlign='left'}
+    c.fillStyle='#1B2A4A';c.font='900 26px "Noto Sans TC", sans-serif';c.textAlign='right';c.fillText(score?'B'+score:'1F',x+w-20,y+h-20);c.textAlign='left'}
 };
 
 /* ================= shared core: questions, speech, Team Speak, timer, discount, result card ================= */
