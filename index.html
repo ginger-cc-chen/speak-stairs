@@ -105,6 +105,8 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .note{font-size:12px;color:#3d4c7a;margin:0}
 #count{display:flex;align-items:center;justify-content:center;font-family:var(--pix);font-size:64px;color:var(--yellow);background:rgba(2,31,89,.6)}
 [hidden]{display:none!important}
+#rotateOv{z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:900;line-height:1.5;color:var(--navy);background:#FFE9A8}
+#rotateOv small{display:block;font-size:14px;font-weight:700}
 #modal{display:flex;align-items:center}
 #modal .card{text-align:center}
 .mbtns{display:grid;gap:8px}
@@ -124,6 +126,8 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 #cardImg{width:100%;border:3px solid var(--navy);display:block;background:#fff}
 .rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rbtns a{text-align:center;text-decoration:none;grid-column:1/-1}
+.copymsg{font-weight:700;color:var(--navy);font-size:13px}
+.copylink{width:100%;box-sizing:border-box;font-size:16px;text-align:center;resize:none;word-break:break-all;line-height:1.35;font-family:inherit}
 .rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .rstats div{border:2px solid var(--navy);background:#fff;padding:6px 2px;font-size:11px}
 .rstats b{display:block;font-size:18px;color:var(--blue)}
@@ -205,6 +209,7 @@ body{background:#FFE9A8}
   <section id="modal" class="ov" hidden>
     <div class="card"><h2 class="title" style="font-size:16px">Team Speak<small id="mTxt"></small></h2><div class="mbtns" id="mBtns"></div></div>
   </section>
+  <section id="rotateOv" class="ov" role="alert" hidden><div>📱 請轉回直向遊玩<small>遊戲已暫停，轉回來會接著玩</small></div></section>
   <section id="result" class="ov" hidden>
     <div class="card">
       <h2 class="title" id="rTitle" style="font-size:18px"></h2>
@@ -218,6 +223,8 @@ body{background:#FFE9A8}
       <img id="cardImg" alt="分享卡">
       <p class="note" id="cardTip">手機長按圖片就能存下來分享</p>
       <div class="rbtns"><button id="againBtn" class="big" type="button">再玩一次</button><button id="copyBtn" class="ghost" type="button">複製挑戰連結</button><a id="dlBtn" class="ghost" download="speak-share.png" hidden>下載分享卡</a></div>
+      <p id="copyMsg" class="note copymsg" role="status" aria-live="polite" hidden></p>
+      <textarea id="copyLink" class="inp copylink" rows="2" readonly hidden aria-label="挑戰連結"></textarea>
     </div>
   </section>
 </div>
@@ -243,17 +250,50 @@ const BANK={
     W_('🎁','禮物','gift',['present']),W_('✈️','機場','airport'),W_('🛂','護照','passport'),W_('🏨','飯店','hotel'),W_('📋','菜單','menu'),
     W_('🏷️','折扣','discount',['sale']),W_('🧑‍🍳','服務生','waiter',['server','waitress']),W_('🐶','寵物','pet'),W_('😴','好累','tired'),W_('😋','肚子餓','hungry'),
     W_('🌧️','下雨的','rainy',['rain']),W_('🎂','生日','birthday'),W_('🛍️','購物','shopping')],
-  fills:[['coffee','I need a cup of ___ to wake up.'],['bubble tea','Can I get a large ___ with less sugar?'],['receipt','Would you like a ___?'],['credit card','Can I pay by ___?'],
-    ['cash','Sorry, we only take ___.'],['ticket','I bought a ___ for the concert.'],['map','Let me check the ___ on my phone.'],['phone','My ___ is ringing. Excuse me.'],
-    ['charger','My battery is low. Do you have a ___?'],['Wi-Fi',"What's the ___ password?"],['laptop','I left my ___ at the office.'],['meeting',"Sorry, I'm late for a ___."],
-    ['boss','My ___ wants the report by Friday.'],['coworker','I had lunch with my ___ today.'],['hospital','She hurt her arm and went to the ___.'],['medicine','Take this ___ after meals.'],
-    ['fever','I feel hot. I think I have a ___.'],['dentist','My tooth hurts. I need to see a ___.'],['gym','I go to the ___ three times a week.'],['laundry','I have to do the ___ this weekend.'],
-    ['shower','I always take a ___ before bed.'],['rent','I pay ___ on the first day of every month.'],['key',"I can't open the door. I lost my ___."],['umbrella',"It's raining. Did you bring an ___?"],
-    ['jacket',"It's cold outside. Wear a ___."],['gift',"I bought a ___ for my mom's birthday."],['airport',"Our flight is at eight, so let's get to the ___ early."],['passport',"Don't forget your ___ when you travel."],
-    ['hotel','We checked in to the ___ at three.'],['menu','Can I see the ___, please?'],['discount','Is there a student ___?'],['waiter',"Let's ask the ___ for some water."],
-    ['taxi',"It's late. Let's take a ___ home."],['MRT','The ___ station is right around the corner.'],['convenience store',"I'll grab some snacks at the ___."],['email',"I'll send you an ___ later."],
-    ['calendar','Let me check my ___ for next week.'],['tired','I worked late last night. I feel so ___.'],['hungry',"I skipped lunch. I'm so ___."],['pet','Do you have a ___? I have a cat.'],
-    ['shopping',"Let's go ___ at the mall this weekend."],['birthday','Happy ___! How old are you now?']],
+  // Fill questions use hand-picked distractors; shuffle only the display order.
+  fills:[
+    ["coffee","I need a cup of ___ to wake up.",["rent","birthday"]],
+    ["bubble tea","Can I get a ___ with extra tapioca pearls?",["receipt","umbrella"]],
+    ["receipt","After I paid, the cashier handed me a paper ___ as proof of purchase.",["charger","calendar"]],
+    ["credit card","Can I pay by ___?",["dentist","meeting"]],
+    ["cash","Sorry, we only take ___.",["rainy","dentist"]],
+    ["ticket","I bought a ___ to get into the concert.",["medicine","laundry"]],
+    ["map","Let me check the ___ on my phone.",["shower","fever"]],
+    ["phone","My ___ is ringing. Excuse me.",["rent","umbrella"]],
+    ["charger","My battery is low. Do you have a ___?",["waiter","birthday"]],
+    ["Wi-Fi","To connect to the internet here, what’s the ___ password?",["dentist","laundry"]],
+    ["laptop","I left my ___ at the office and need it to finish my slides.",["fever","rainy"]],
+    ["meeting","Sorry, I'm late for a ___.",["umbrella","laundry"]],
+    ["boss","My ___ manages our team and wants the report by Friday.",["weather","charger"]],
+    ["coworker","I had lunch with someone I work with, my ___.",["laundry","rent"]],
+    ["hospital","She hurt her arm and went to the ___.",["umbrella","birthday"]],
+    ["medicine","Take this ___ after meals.",["receipt","passport"]],
+    ["fever","I feel hot. I think I have a ___.",["meeting","umbrella"]],
+    ["dentist","My tooth hurts. I need to see a ___.",["password","birthday"]],
+    ["gym","I lift weights and run on a treadmill at the ___.",["charger","sandwich"]],
+    ["laundry","I have to do the ___ this weekend.",["waiter","passport"]],
+    ["shower","I always take a ___ before bed.",["meeting","charger"]],
+    ["rent","I pay ___ to my landlord every month.",["rainy","coworker"]],
+    ["key","I can't open the door. I lost my ___.",["shower","fever"]],
+    ["umbrella","It's raining. Did you bring an ___?",["jacket","ticket"]],
+    ["jacket","It's cold outside. Wear a ___.",["meeting","receipt"]],
+    ["gift","I wrapped a birthday ___ for my mom.",["charger","receipt"]],
+    ["airport","Our flight is at eight, so let's get to the ___ early.",["charger","laundry"]],
+    ["passport","Don't forget your ___ when you travel.",["fever","laundry"]],
+    ["hotel","We checked in to the ___ at three.",["charger","sandwich"]],
+    ["menu","Before we order, can I see the list of dishes, the ___?",["fever","rent"]],
+    ["discount","Is there a student ___?",["fever","umbrella"]],
+    ["waiter","Let’s ask the ___ who served our food for some water.",["charger","passport"]],
+    ["taxi","It's late. Let's take a ___ home.",["charger","sandwich"]],
+    ["MRT","The ___ station is right around the corner.",["sandwich","fever"]],
+    ["convenience store","I'll grab some snacks at the ___.",["charger","shower"]],
+    ["email","I'll send you an ___ later.",["jacket","meeting"]],
+    ["calendar","Let me check my ___ for next week.",["charger","shower"]],
+    ["tired","I worked late last night and barely slept. I’m too ___ to keep my eyes open.",["hungry","rainy"]],
+    ["hungry","I skipped lunch and really want something to eat. I’m so ___.",["rainy","tired"]],
+    ["pet","Do you have a ___? I have a cat.",["charger","receipt"]],
+    ["shopping","Let's go ___ at the mall this weekend.",["charger","passport"]],
+    ["birthday","Happy ___! How old are you now?",["laundry","charger"]]],
   qas:[["What do you say when you bump into someone?",'Sorry!',['sorry','excuse me'],['Cheers!','Congratulations!']],
     ['Where can you buy medicine?','At a pharmacy.',['pharmacy','drugstore','drug store'],['At a gym.','At a bakery.']],
     ['How can you pay without cash?','With a credit card.',['credit card','card'],['With a smile.','With an umbrella.']],
@@ -320,7 +360,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
   scoreText:n=>n>=10?'已下 '+n+' 樓 🎉':'已下 '+n+'/10 樓',chalText:n=>'下到了 B'+n,
   card:{font:"'Bungee'",bg:'#FFF3C9',frame:'#1B2A4A',ink:'#1B2A4A',accent:'#E2463B'},
   /* ---- state ---- */
-  init(){this.prog=0;this.streak=0;this.fx=0;this.f=0;this.c=-1.6;this.camF=0;this.hop=null;this.plats=[];for(let i=0;i<30;i++)this.addPlat();this.inv=0;this.shake=0;this.danger=false},
+  init(){this.prog=0;this.streak=0;this.fx=0;this.f=0;this.c=-1.6;this.camF=0;this.hop=null;this.plats=[];for(let i=0;i<30;i++)this.addPlat();this.inv=0;this.shake=0;this.dangerOn=false},
   addPlat(){const n=this.plats.length,prev=n?this.plats[n-1]:180;let x;do{x=70+Math.random()*220}while(n&&Math.abs(x-prev)<60);this.plats.push(x)},
   /* 有效進度只算「答題」下的樓；被刺掉下去的樓（this.f）只是動畫，不算通關 */
   score(){return this.prog},
@@ -339,7 +379,7 @@ const GAME={title:'Speak 下樓梯',scoreName:'下到幾樓',canRevive:true,wron
   update(dt,t){const gap=this.f-this.c,v=this.speed(t)+Math.max(0,gap-4)*.86*.95;this.c+=v*dt;
     if(this.hop){this.hop.t+=dt;if(this.hop.t>=this.hop.dur)this.hop=null}
     this.camF+=(this.f-this.camF)*Math.min(1,dt*7);if(this.inv>0)this.inv-=dt;if(this.shake>0)this.shake-=dt;
-    const dg=this.f-this.c<1.1;if(dg!==this.danger){this.danger=dg;$('#panel').classList.toggle('danger',dg)}
+    const dg=this.f-this.c<1.1;if(dg!==this.dangerOn){this.dangerOn=dg;$('#panel').classList.toggle('danger',dg)}
     if(this.fx>0)this.fx-=dt;
     if(S.q&&S.q.combo&&!S.q.comboOut){const left=5-(S.t-S.q.t0);if(left<=0){S.q.comboOut=true;comboUi(false)}else comboUi(true,left)}
     if(this.f-this.c<=.35&&this.inv<=0){this.inv=1.3;this.shake=.45;this.go(2);this.c+=.4;this.breakCombo();floatText('掉下 2 樓（不算進度）','#E2463B',46);loseHeart('被尖刺刺到了！')}},
@@ -435,7 +475,7 @@ const TOTAL=120;                                   // seconds to full clear
 const TIERS=[[30,800],[60,900],[90,1000],[120,1200]]; // survive N sec -> star level (second value is only a verdict key)
 const STARS={800:'★',900:'★★',1000:'★★★',1200:'👑'};
 // 14 天免費試用連結：填上後結算畫面的按鈕就會直接打開
-const TRIAL_URL='https://app.speak.com/tw-zh/unlock/tw-26dec-web-unlock';
+const TRIAL_URL='https://app.speak.com/tw-zh/unlock/tw-26dec-web-unlock?utm_content=speak_stairs';
 const unlocked=win=>GAME.goal?GAME.score()>=GAME.goal.n:win;
 const goalText=()=>GAME.goal?'兩分鐘內'+GAME.goal.plain:'撐滿 2 分鐘';
 const discountFor=s=>{let d=0;for(const[t,v] of TIERS)if(s>=t)d=v;return d};
@@ -474,7 +514,7 @@ function pickKind(){const t=Math.min(1,S.t/100);const M=GAME.mix?GAME.mix(t):{wo
 function nextQ(){if(!S||!S.running)return;let q;const k=pickKind();
   if(k==='sent'){const s=drawFrom('s',GAME.sents);q={kind:'sent',who:s[0],line:s[1],zh:s[2],ans:s[3],acc:s[4]||[],opts:shuffle([s[3],...s[5]]),say:s[1]}}
   else if(k==='qa'){const s=drawFrom('q',GAME.qas);q={kind:'qa',line:s[0],ans:s[1],acc:s[2]||[],opts:shuffle([s[1],...s[3]]),say:s[0]}}
-  else if(k==='fill'){const f=drawFrom('f',GAME.fills),w=GAME.words.find(x=>x[2]===f[0]);const others=shuffle(GAME.words.filter(x=>x[2]!==f[0]&&!f[1].toLowerCase().includes(x[2]))).slice(0,2).map(x=>x[2]);
+  else if(k==='fill'){const f=drawFrom('f',GAME.fills),w=GAME.words.find(x=>x[2]===f[0]);const others=f[2];
     q={kind:'fill',line:f[1],ans:f[0],acc:(w&&w[3])||[],opts:shuffle([f[0],...others]),say:f[1].replace('___',f[0])}}
   else{const w=drawFrom('w',GAME.words);const others=shuffle(GAME.words.filter(x=>x!==w)).slice(0,2).map(x=>x[2]);q={kind:'word',emoji:w[0],zh:w[1],ans:w[2],acc:w[3]||[],opts:shuffle([w[2],...others]),say:w[2]}}
   S.q=q;S.heard='';renderQ()}
@@ -487,7 +527,7 @@ function renderQ(){const q=S.q;$('#qtag').textContent=q.kind==='word'?'單字':q
   q.opts.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.a=a;const l=document.createElement('b');l.className='abc';l.textContent='ABC'[i];const s=document.createElement('span');s.textContent=a;b.append(l,s);b.onclick=()=>pick(a,b);o.append(b)});$('#sayBtn').hidden=false;drawSos()}
 function panelMsg(html){S&&(S.q=null);$('#qtag').textContent=GAME.waitTag||'等一下';$('#qtext').innerHTML='<div class="msg">'+html+'</div>';$('#qsub').textContent='';$('#opts').innerHTML='';$('#sayBtn').hidden=true;drawSos()}
 function markRight(ans){document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.a===ans)b.classList.add('right');b.disabled=true})}
-function pick(a,b){if(!S||!S.running||S.paused||!S.q||S.lock)return;
+function pick(a,b){if(!S||!S.running||S.paused||held||!S.q||S.lock)return;
   if(a===S.q.ans){markRight(a);correct('tap')}
   else{b.classList.add('wrong');b.disabled=true;S.wrong++;SFX.bad();GAME.onWrong();toast('答錯了！'+GAME.wrongMsg)}}
 function correct(method){const q=S.q;S.q=null;S.ok++;if(method==='voice')S.voice++;SFX.ok();S.lock=true;GAME.onCorrect(method,q);
@@ -496,9 +536,9 @@ function correct(method){const q=S.q;S.q=null;S.ok++;if(method==='voice')S.voice
 /* ---------- Team Speak ---------- */
 function drawSos(){const box=$('#sosBox');box.innerHTML='';for(const r of GAME.rescues){const b=document.createElement('button');b.type='button';b.className='sos';b.innerHTML='<small>Team Speak</small>'+r.label;b.disabled=!S||!S.running||S.sos<=0||(r.id==='grab'&&!S.q);b.onclick=()=>rescue(r.id);box.append(b)}
   $('#sosCount').textContent='Team Speak 救援 ×'+(S?S.sos:SOS_MAX)}
-function rescue(id){if(!S||!S.running||S.paused||S.sos<=0)return;
+function rescue(id){if(!S||!S.running||S.paused||held||S.sos<=0)return;
   if(id==='grab'){if(!S.q||S.lock)return;S.sos--;S.lock=true;const q=S.q;S.q=null;const sub=$('#qsub');sub.innerHTML='';const s=document.createElement('b');s.className='sosAns';s.textContent='✅ '+q.ans;sub.append(s);speak(q.ans);markRight(q.ans);floatText('Team Speak 幫你搶答！','#F6DE27',30);buddyCheer('交給我！');
-    setTimeout(()=>{if(!S||!S.running)return;S.q=q;S.lock=false;correct('sos');drawSos()},1300)}
+    const run=S,land=()=>{if(S!==run||!run.running)return;if(held){setTimeout(land,200);return}S.q=q;S.lock=false;correct('sos');drawSos()};setTimeout(land,1300)}
   else if(GAME.rescue(id)){S.sos--}
   drawSos()}
 
@@ -523,30 +563,52 @@ function tickTime(){const t=Math.min(TOTAL,S.t);$('#tfill').style.width=(t/TOTAL
   if(S.t>=TOTAL)end(true)}
 
 /* ---------- speech: dictation + tts ---------- */
-let dict=null,tts=null,wantMic=false;
+let dict=null,tts=null,wantMic=false,held=false;
 const IN_APP=/Line\/|Instagram|FBAN|FBAV|FB_IAB|Messenger|Threads|KAKAOTALK|WeChat|MicroMessenger/i.test(navigator.userAgent);
 function micWhy(){if(IN_APP)return'LINE／IG 內建瀏覽器不能用語音，請用瀏覽器開啟';if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return'這個瀏覽器不支援語音，請點選作答';return'這裡不能用語音，請點選作答'}
 function setMic(state){const b=$('#micBtn'),l=$('#micLabel');
   if(state==='none'||state==='denied'){b.disabled=true;l.textContent=state==='denied'?'麥克風被擋住了，請點選作答':micWhy();b.classList.remove('on');return}
   b.disabled=false;const on=state==='listening'||state==='starting';b.classList.toggle('on',on);l.textContent=state==='starting'?'準備中…':on?'🎤 聆聽中（點我暫停）':'🎤 點我用說的'}
 const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-function webDictation(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,on=false;const H={p:[],f:[],s:[]};const emit=(k,v)=>H[k].forEach(fn=>{try{fn(v)}catch{}});
+/* 一次只有一個 rec 有效；停止後 rec 就換掉，舊的 onstart / onerror / onend 再回來也不會影響狀態。
+   每次聆聽只會回報一次結束（onerror 和 onend 通常成對出現）。closing：玩家自己按停止時，還等最後一句辨識結果。 */
+const MIC_ERR={'not-allowed':'not_granted','service-not-allowed':'not_granted','language-not-supported':'unsupported','audio-capture':'unsupported','no-speech':'stopped',aborted:'stopped'};
+function webDictation(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,closing=null,on=false;const H={p:[],f:[],s:[]};const emit=(k,v)=>H[k].forEach(fn=>{try{fn(v)}catch{}});
+  const kill=r=>{if(r)try{r.abort()}catch{}};
   return{onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f),active:()=>on,
-    start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
-      rec.onstart=()=>{on=true;emit('s',{state:'listening'});res()};
-      rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];emit(r.isFinal?'f':'p',{text:r[0].transcript})}};
-      rec.onerror=e=>{const code=(e.error==='not-allowed'||e.error==='service-not-allowed')?'not_granted':(e.error==='no-speech'||e.error==='aborted')?'stopped':'unavailable';if(!on)rej({code});on=false;emit('s',{state:'idle',reason:code})};
-      rec.onend=()=>{on=false;emit('s',{state:'idle',reason:'stopped'})};emit('s',{state:'starting'});rec.start()}catch(err){rej({code:'unavailable'})}})},
-    stop(){on=false;try{rec&&rec.stop()}catch{}return Promise.resolve()}}}
-function micStart(){if(!dict)return;wantMic=true;dict.start({language:'en'}).catch(e=>{const c=e&&e.code;if(c==='not_granted'){setMic('denied');dict=null;wantMic=false;toast('沒有麥克風權限，改用點選作答')}})}
-use('dictation').then(d=>{if(!d)d=webDictation();if(!d){setMic('none');return}dict=d;setMic('idle');
-  d.onState(({state,reason})=>{if(state==='idle'&&reason==='not_granted'){setMic('denied');dict=null;return}setMic(state);
-    if(state==='idle'&&wantMic&&S&&S.running&&reason!=='viewer_stopped'&&reason!=='not_granted')setTimeout(()=>{if(wantMic&&dict&&!dict.active()&&S&&S.running)dict.start({language:'en'}).catch(()=>{})},250)});
-  d.onPartial(({text})=>{if(S&&S.running&&text)$('#heard').textContent='聽到：'+text});
-  d.onFinal(({text})=>onHeard(text))});
+    start(){const old=[rec,closing];rec=closing=null;on=false;old.forEach(kill);
+      return new Promise((res,rej)=>{let r;try{r=new SR()}catch{rej({code:'unsupported'});return}
+        rec=r;r.lang='en-US';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+        const finish=code=>{if(closing===r)closing=null;if(rec!==r)return;rec=null;on=false;rej({code});emit('s',{state:'idle',reason:code})};
+        r.onstart=()=>{if(rec!==r){kill(r);return}on=true;emit('s',{state:'listening'});res()};
+        r.onresult=e=>{if(rec!==r&&closing!==r)return;for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];emit(x.isFinal?'f':'p',{text:x[0].transcript})}};
+        r.onerror=e=>finish(MIC_ERR[e.error]||'unavailable');
+        r.onend=()=>finish('stopped');
+        emit('s',{state:'starting'});try{r.start()}catch{finish('unavailable')}})},
+    stop(soft){const r=rec,c=closing;rec=closing=null;on=false;if(!soft)kill(c);
+      if(r){if(soft===true){closing=r;try{r.stop()}catch{}}else kill(r);emit('s',{state:'idle',reason:'viewer_stopped'})}return Promise.resolve()}}}
+/* wantMic：玩家有沒有開語音。micT：唯一一個待執行的重試。micFails：連續失敗次數，到 MIC_TRIES 就放棄。 */
+const MIC_TRIES=3;let micT=0,micFails=0,micAt=0,micHeard=false;
+const micPaused=()=>held||document.hidden;
+function micHalt(soft){clearTimeout(micT);micT=0;if(dict)dict.stop(soft===true).catch(()=>{})}
+function micOff(soft){wantMic=false;micFails=0;micHalt(soft);if(dict)setMic('idle')}
+function micListen(){clearTimeout(micT);micT=0;if(!dict||!wantMic||micPaused())return;micAt=Date.now();micHeard=false;dict.start({language:'en'}).catch(e=>micEnded((e&&e.code)||'unavailable'))}
+function micStart(){if(!dict)return;wantMic=true;micFails=0;micListen()}
+function micEnded(code){if(!wantMic||micT||micPaused())return;
+  if(code==='viewer_stopped'){micOff();return}
+  if(code==='not_granted'||code==='unsupported'){micOff();dict=null;setMic(code==='not_granted'?'denied':'none');toast(code==='not_granted'?'沒有麥克風權限，改用點選作答':'這裡不能用語音，請點選作答',3000);return}
+  if(micHeard||(code==='stopped'&&Date.now()-micAt>1000))micFails=0;else micFails++;
+  if(micFails>=MIC_TRIES){micOff();toast('語音暫時不能用，請點選作答',3000);return}
+  setMic('starting');micT=setTimeout(micListen,250*2**micFails)}
+use('dictation').then(d=>{if(!d&&!IN_APP)d=webDictation();if(!d){setMic('none');return}dict=d;setMic('idle');
+  d.onState(({state,reason})=>{if(state!=='idle'){if(wantMic)setMic(state);return}if(wantMic)micEnded(reason);else if(dict)setMic('idle')});
+  d.onPartial(({text})=>{micHeard=true;if(S&&S.running&&!held&&text)$('#heard').textContent='聽到：'+text});
+  d.onFinal(({text})=>{micHeard=true;onHeard(text)})});
+document.addEventListener('visibilitychange',()=>{if(wantMic)document.hidden?micHalt():micListen()});
+addEventListener('pagehide',()=>micOff());
 use('tts').then(t=>{tts=t});
-$('#micBtn').onclick=()=>{if(!dict)return;if(dict.active()){wantMic=false;dict.stop().catch(()=>{});return}micStart()};
-function onHeard(text){if(!S||!S.running||S.paused)return;$('#heard').textContent='聽到：'+text;
+$('#micBtn').onclick=()=>{if(!dict)return;if(wantMic)micOff(true);else micStart()};
+function onHeard(text){if(!S||!S.running||S.paused||held)return;$('#heard').textContent='聽到：'+text;
   if(GAME.voiceCmd&&GAME.voiceCmd(text))return;
   if(!S.q||S.lock)return;S.heard=(S.heard+' '+text).trim().split(/\s+/).slice(-14).join(' ');
   if(matches(S.heard,S.q)){markRight(S.q.ans);correct('voice')}else toast('聽到「'+text+'」，再說一次',1800)}
@@ -565,11 +627,11 @@ $('#startBtn').onclick=()=>{beep(1,.01,'sine',.0001);const name=$('#nameIn').val
 function begin(name){S={name,t:0,running:false,paused:true,hearts:HEARTS,sos:SOS_MAX,ok:0,wrong:0,voice:0,hits:0,got:[],q:null,lock:false,heard:'',lastTick:0};
   GAME.init();drawHearts();drawSos();$('#score').textContent=GAME.scoreText(GAME.score());document.querySelectorAll('#tiers span').forEach(s=>s.classList.remove('got'));
   $('#startOv').hidden=true;$('#result').hidden=true;const c=$('#count');c.hidden=false;let n=3;c.textContent=n;SFX.tick();
-  const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;SFX.tick()}else{clearInterval(iv);c.hidden=true;S.running=true;S.paused=false;SFX.tier();GAME.start&&GAME.start();if(GAME.autoNext!==false||!GAME.firstWait)nextQ();drawSos()}},700)}
-function end(win){if(!S||!S.running)return;S.running=false;S.paused=true;if(win)S.t=TOTAL;wantMic=false;if(dict&&dict.active())dict.stop().catch(()=>{});$('#app').classList.remove('final');
+  const iv=setInterval(()=>{if(held)return;n--;if(n>0){c.textContent=n;SFX.tick()}else{clearInterval(iv);c.hidden=true;S.running=true;S.paused=false;SFX.tier();GAME.start&&GAME.start();if(GAME.autoNext!==false||!GAME.firstWait)nextQ();drawSos()}},700)}
+function end(win){if(!S||!S.running)return;S.running=false;S.paused=true;if(win)S.t=TOTAL;micOff();$('#app').classList.remove('final');
   const sec=Math.floor(Math.min(TOTAL,S.t)),d=discountFor(sec),score=GAME.score();S.result={win,sec,d,score};
   setTimeout(()=>showResult(win,sec,d,score),win?600:900)}
-function showResult(win,sec,d,score){$('#result').hidden=false;$('#result').scrollTop=0;
+function showResult(win,sec,d,score){$('#result').hidden=false;$('#result').scrollTop=0;copyReset();
   const U=unlocked(win);$('#rTitle').innerHTML=(U?'🎉 '+(GAME.goal?GAME.goal.plain:'撐滿兩分鐘')+'，解鎖成功！':'挑戰結束')+'<small>'+GAME.verdict(d)[0]+'</small>';
   const st=$('#rStats');st.innerHTML='';[[fmt(sec),'撐了'],[GAME.scoreText(score),GAME.scoreName],[S.voice+' 次','用說的答對']].forEach(([v,k])=>{const e=document.createElement('div');const b=document.createElement('b');b.textContent=v;e.append(b,k);st.append(e)});
   const tb=$('#trialBtn'),ld=$('#lead');ld.classList.toggle('miss',!U);tb.hidden=!U;
@@ -578,8 +640,15 @@ function showResult(win,sec,d,score){$('#result').hidden=false;$('#result').scro
   if(TRIAL_URL)tb.href=TRIAL_URL;else tb.removeAttribute('href');
   makeCard(win,sec,d,score).then(url=>{$('#cardImg').src=url;const dl=$('#dlBtn');if(GAME_URL){dl.hidden=false;dl.href=url}else dl.hidden=true})}
 $('#againBtn').onclick=()=>begin(S?S.name:'');
-$('#copyBtn').onclick=()=>{const link=challengeLink();if(!link){toast('正式網站上才會有挑戰連結');return}
-  const done=()=>toast('已複製挑戰連結，貼給朋友吧！');try{navigator.clipboard.writeText(link).then(done,()=>prompt('複製這個連結',link))}catch{toast(link,4000)}};
+/* copy feedback lives inside the result card (the stage toast sits under this overlay) */
+function copyReset(){const b=$('#copyBtn');b.textContent='複製挑戰連結';$('#copyMsg').hidden=true;const f=$('#copyLink');f.hidden=true;f.value=''}
+function copyNote(m){const n=$('#copyMsg');n.textContent=m;n.hidden=false}
+$('#copyBtn').onclick=async()=>{const b=$('#copyBtn'),f=$('#copyLink'),link=challengeLink();copyReset();if(!link){copyNote('正式網站上才會有挑戰連結');return}
+  let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(link);ok=true}}catch{}
+  if(!ok){f.value=link;f.hidden=false;f.focus({preventScroll:true});f.select();try{f.setSelectionRange(0,link.length)}catch{}try{ok=document.execCommand('copy')}catch{ok=false}}
+  if(ok){f.hidden=true;b.textContent='已複製 ✓';copyNote('已複製挑戰連結，貼給朋友吧！')}
+  else{copyNote('沒辦法自動複製，請長按或選取下面的連結手動複製');f.hidden=false;f.focus({preventScroll:true});f.select();f.scrollIntoView({block:'nearest'})}};
+$('#copyLink').addEventListener('focus',e=>e.target.select());
 function challengeLink(){if(!GAME_URL||!S||!S.result)return'';const u=new URL(GAME_URL);u.searchParams.set('c',S.result.score);if(S.name)u.searchParams.set('n',S.name);return u.toString()}
 function nowTW(){try{return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date())}catch{return new Date().toISOString().slice(0,16).replace('T',' ')}}
 $('#trialBtn').addEventListener('click',e=>{if(!TRIAL_URL){e.preventDefault();toast('試用連結準備中，請稍後再試')}});
@@ -656,11 +725,17 @@ cv.addEventListener('pointerdown',e=>{const h=BUDDY.hit;if(!h||!S||!S.running||S
   if(S.sos<=0){buddySay('救援用完了，加油！',2);return}if(S.q&&!S.lock)rescue('grab');else buddySay('等下一題我再幫你！',1.6)});
 
 /* ---------- main loop ---------- */
+/* 手機橫拿時遊戲區太矮：蓋上「請轉回直向」並暫停（held），轉回來接著玩同一局。
+   鍵盤彈出也會讓直向畫面變成「橫的」，所以另外看裝置本身的方向；倒數 3-2-1 也算在局內。 */
+const coarse=matchMedia('(pointer:coarse)');
+function sideways(){if(!coarse.matches||innerWidth<=innerHeight||innerHeight>520)return false;
+  const o=screen.orientation&&screen.orientation.type,w=window.orientation;if(!o&&typeof w!=='number')return true;return/^landscape/.test(o||'')||Math.abs(w)===90}
+function syncHold(){const h=!!S&&(S.running||!$('#count').hidden)&&sideways();if(h===held)return;held=h;$('#rotateOv').hidden=!h;if(wantMic)h?micHalt():micListen()}
 let last=0;
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,((ts-last)/1000)||0);last=ts;
-  if(S&&S.running&&!S.paused){S.t+=dt;GAME.update(dt,S.t);buddyUpdate(dt);$('#score').textContent=GAME.scoreText(GAME.score());tickTime()}
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,((ts-last)/1000)||0);last=ts;syncHold();
+  if(S&&S.running&&!S.paused&&!held){S.t+=dt;GAME.update(dt,S.t);buddyUpdate(dt);$('#score').textContent=GAME.scoreText(GAME.score());tickTime()}
   ctx.setTransform(DPR*SC,0,0,DPR*SC,0,0);ctx.clearRect(0,0,VW,VH);GAME.render(ctx,S?S.t:0,ts/1000)}
-document.addEventListener('keydown',e=>{if(!S||!S.running||S.paused)return;if(e.target.tagName==='INPUT')return;
+document.addEventListener('keydown',e=>{if(!S||!S.running||S.paused||held)return;if(e.target.tagName==='INPUT')return;
   const n=+e.key||({a:1,b:2,c:3}[e.key.toLowerCase()]||0);if(n>=1&&n<=3&&!(GAME.key&&/^[sS]$/.test(e.key))){const b=document.querySelectorAll('.opt')[n-1];if(b&&!b.disabled)b.click()}else if(GAME.key&&GAME.key(e))e.preventDefault()});
 GAME.init();initStart();requestAnimationFrame(loop);
 
@@ -705,7 +780,7 @@ addEventListener('resize',()=>{if(S&&S.q)fitQ()});
 
 /* ---- replay: wipe old time / question / floor before the 3-2-1 ---- */
 const _begin=begin;
-begin=function(name){clearTimeout(toastT);$('#toast').classList.remove('show');document.querySelectorAll('#stage .float').forEach(e=>e.remove());
+begin=function(name){micOff();clearTimeout(toastT);$('#toast').classList.remove('show');document.querySelectorAll('#stage .float').forEach(e=>e.remove());
   $('#tfill').style.width='0%';$('#tlabel').textContent='0:00 / 2:00';$('#app').classList.remove('final');$('#panel').classList.remove('danger');$('#heard').textContent='';
   _begin(name);panelMsg('準備好了嗎？<small>答對英文才能往下一樓</small>');$('#qsub').classList.remove('combo')};
 
